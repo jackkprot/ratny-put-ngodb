@@ -419,11 +419,6 @@ dialog::backdrop{background:#0d231fda;backdrop-filter:blur(6px)}
 .armoury .choice:last-child canvas{width:50%}
 .armoury .choice small{top:2px;left:2px;line-height:17px;width:17px;font-size:12px}
 .can-play{position:absolute;top:3px;right:4px;color:#865122;font:11px/1.1 var(--sans)}
-.more-subjects>div{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
-.additional{display:flex;align-items:center;justify-content:center;gap:7px;border:1px solid #d5c09b;border-radius:8px;min-height:43px;font:700 clamp(15px,1.22vw,19px)/1.12 var(--serif);background:#fffaf0a1;padding:5px}
-.additional b{background:#674724;color:#fff4db;font:700 15px/23px var(--serif);width:23px;border-radius:50%;flex:none}
-.additional:hover,.additional.hover{background:#f2e3c9;color:var(--red)}
-.additional.hover b{background:var(--red)}
 #detail.arms{width:min(1170px,95vw)}
 .arms .d-head{padding-block:14px}
 .arms .d-head h2{margin-top:0;font-size:clamp(26px,2.4vw,36px)}
@@ -474,8 +469,6 @@ dialog::backdrop{background:#0d231fda;backdrop-filter:blur(6px)}
  .terms button{font-size:14px;padding:7px}
  .definition{font-size:15px}
  .arms .d-content .study h3{font-size:22px}
- .more-subjects>div{grid-template-columns:repeat(2,minmax(0,1fr))}
- .additional{font-size:16px;justify-content:flex-start;padding:6px 12px}
 }
 @media(max-width:510px){
  .armoury{grid-template-columns:repeat(3,minmax(0,1fr))}
@@ -485,7 +478,6 @@ dialog::backdrop{background:#0d231fda;backdrop-filter:blur(6px)}
 }
 @media(max-width:365px){
  .armoury .choice span{font-size:13px}
- .additional{padding-inline:6px}
  .exhibit-actions button{font-size:13px;padding:7px}
 }
 @media(max-width:760px) and (min-height:570px){
@@ -1061,7 +1053,6 @@ function fragment(target,work,item,ratio){
 function build(n){
  const work=works[n],page=pages[n],first=n===0;
  const token=(it,i)=>it.x==null?'':`<button class="mark" data-index="${i}" style="left:${it.x}%;top:${it.y}%" aria-label="${it.title}" aria-haspopup="dialog"><b aria-hidden="true">!</b><span>${it.title}</span></button>`;
- const extra=first?'':'<div class="more-subjects"><h3 class="w-legend">За рамой картины</h3><div>'+work.items.map((it,i)=>it.x!=null?'':`<button class="additional" data-index="${i}" aria-haspopup="dialog"><b>${i+1}</b>${it.title}</button>`).join('')+'</div></div>';
  const thumb=(it,i)=>`<button class="choice" data-index="${i}" aria-label="${it.title}, модель в 3D" aria-haspopup="dialog"><canvas width="300" height="202" aria-hidden="true"></canvas><small>${i+1}</small><span>${it.title}</span>${actions[it.key]?'<i class="can-play" aria-hidden="true">▶</i>':''}</button>`;
  page.innerHTML=`
  <div class="painting">
@@ -1073,7 +1064,6 @@ function build(n){
     <button class="hide" aria-pressed="false">${svg('hide')} Скрыть точки</button>
     <button class="look">${svg('zoom')} Увеличить картину</button>
    </div>
-   ${extra}
  </div>
  <div class="essay">
    <div class="byline">${work.author} <i>✦</i> ${work.year} г.</div>
@@ -1088,10 +1078,11 @@ function build(n){
  buttons.forEach((b,i)=>{
    const it=work.items[i];
    miniature.preview($('canvas',b),it.key);
-   const pin=$('.painting [data-index="'+i+'"]',page);
-   for(const node of [b,pin]){
+   const pin=$('.mark[data-index="'+i+'"]',markLayer);
+   const targets=pin?[b,pin]:[b];
+   const hilite=on=>targets.forEach(k=>k.classList.toggle('hover',on));
+   for(const node of targets){
      node.onclick=()=>openPoint(i);
-     const hilite=on=>[b,pin].forEach(k=>k.classList.toggle('hover',on));
      node.onfocus=()=>hilite(true);node.onblur=()=>hilite(false);
      node.onmouseenter=()=>hilite(true);node.onmouseleave=()=>hilite(false);
    }
